@@ -1,0 +1,299 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  firstName String?
+  lastName  String?
+  role      UserRole @default(USER)
+  isActive  Boolean  @default(true)
+  products  Product[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  price       Decimal  @db.Decimal(18, 2)
+  sku         String?  @unique
+  isActive    Boolean  @default(true)
+  ownerId     String?
+  owner       User?    @relation(fields: [ownerId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PartnerAccount {
+  id                   String   @id @default(cuid())
+  createdDate          DateTime?
+  geo                  String?
+  city                 String?
+  stateProvince        String?
+  region               String?
+  district             String?
+  country              String?
+  accountName          String
+  primaryDistributor   String?
+  partnerNumber        String?  @unique
+  accountType          String?
+  programLevel         String?
+  secondaryPartnerType String?
+  partnerManager       String?
+  accountId            String?  @unique
+  accountOwner         String?
+  businessModel        String?
+  website              String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  registeredSellers     RegisteredSeller[]
+  partnerDataEntries    PartnerData[]
+  dealRegistrationItems DealRegistrationReport[]
+  incentiveSubmissions  IncentiveSubmission[]
+  certifications        Certification[]
+  opportunities         OpportunityInsight[]
+}
+
+model RegisteredSeller {
+  id               String   @id @default(cuid())
+  partnerAccountId String?
+  partnerNumber    String?
+  fullName         String
+  companyName      String?
+  email            String
+  distributor      String?
+  country          String?
+  region           String?
+  registrationDate DateTime?
+  emailSent        String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  partnerAccount PartnerAccount? @relation(fields: [partnerAccountId], references: [id])
+}
+
+model PartnerData {
+  id                   String   @id @default(cuid())
+  partnerAccountId     String?
+  createdDate          DateTime?
+  geo                  String?
+  city                 String?
+  stateProvince        String?
+  region               String?
+  district             String?
+  country              String?
+  accountName          String
+  primaryDistributor   String?
+  partnerNumber        String?
+  accountType          String?
+  programLevel         String?
+  secondaryPartnerType String?
+  partnerManager       String?
+  accountId            String?
+  accountOwner         String?
+  businessModel        String?
+  website              String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  partnerAccount PartnerAccount? @relation(fields: [partnerAccountId], references: [id])
+}
+
+model DealRegistrationReport {
+  id                       String   @id @default(cuid())
+  partnerAccountId         String?
+  reportName               String?
+  newAccountFlag           String?
+  newPartnerFlag           String?
+  accountName              String?
+  billToName               String?
+  resellerName             String?
+  opportunityName          String?
+  forecastCategory         String?
+  netDiCurrency            Decimal? @db.Decimal(18, 2)
+  grossDiCurrency          Decimal? @db.Decimal(18, 2)
+  netDiTransaction         Decimal? @db.Decimal(18, 2)
+  grossDiTransaction       Decimal? @db.Decimal(18, 2)
+  currency                 String?
+  partnerSourcedType       String?
+  dealRegistrationNumber   String?
+  dealRegistrationStatus   String?
+  opportunityOwner         String?
+  createdBy                String?
+  createdByName            String?
+  createdByRoleType        String?
+  createdDate              DateTime?
+  opportunityType          String?
+  opportunityId            String?
+  quoted                   Boolean?
+  primaryQuote             String?
+  quoteStatus              String?
+  revenueRecognitionTrigger String?
+  fiscalPeriod             String?
+  fiscalYear               String?
+  billDate                 DateTime?
+  bookDate                 DateTime?
+  partnerManagerComments   String?
+  comments                 String?
+  nextStep                 String?
+  geo                      String?
+  region                   String?
+  district                 String?
+  subDistrict              String?
+  country                  String?
+  accountSegment           String?
+  accountRecordType        String?
+  accountServiceType       String?
+  billToPartnerNumber      String?
+  billToPartnerType        String?
+  billToSecondaryType      String?
+  billToServiceType        String?
+  resellerPartnerNumber    String?
+  resellerPrimaryType      String?
+  resellerSecondaryType    String?
+  resellerServiceType      String?
+  externalOpportunityId    String?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  partnerAccount PartnerAccount? @relation(fields: [partnerAccountId], references: [id])
+}
+
+model OpportunityInsight {
+  id               String   @id @default(cuid())
+  partnerAccountId String?
+  sheetName        String
+  quarter          String?
+  partnerNumber    String?
+  fullName         String?
+  companyName      String?
+  email            String?
+  distributor      String?
+  country          String?
+  category         String?
+  region           String?
+  opportunityInfo  String?
+  giftAmount       Decimal? @db.Decimal(18, 2)
+  attachOk         String?
+  hitachiOk        String?
+  status           String?
+  attachComments   String?
+  hitachiComments  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  partnerAccount PartnerAccount? @relation(fields: [partnerAccountId], references: [id])
+}
+
+model DropdownEntry {
+  id               String   @id @default(cuid())
+  region           String?
+  category         String?
+  appointmentStatus String?
+  incentiveAmount  Decimal? @db.Decimal(18, 2)
+  partnerNotified  String?
+  incentivePaid    String?
+  required1099     String?
+  sent1099         String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model DiscoverExclusion {
+  id                   String   @id @default(cuid())
+  createdDate          DateTime?
+  geo                  String?
+  city                 String?
+  stateProvince        String?
+  region               String?
+  district             String?
+  country              String?
+  accountName          String
+  primaryDistributor   String?
+  partnerNumber        String?
+  accountType          String?
+  programLevel         String?
+  secondaryPartnerType String?
+  partnerManager       String?
+  accountId            String?
+  accountOwner         String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model Certification {
+  id                String   @id @default(cuid())
+  partnerAccountId  String?
+  firstName         String
+  lastName          String
+  companyEmail      String
+  affiliationGroup  String?
+  affiliation       String?
+  affiliationCode   String?
+  alternateEmail    String?
+  companyName       String?
+  addressState      String?
+  addressCountry    String?
+  addressRegion     String?
+  examCode          String?
+  certificationName String?
+  certificationActiveDate DateTime?
+  certificationExpirationDate DateTime?
+  status            String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  partnerAccount PartnerAccount? @relation(fields: [partnerAccountId], references: [id])
+}
+
+model IncentiveSubmission {
+  id                    String   @id @default(cuid())
+  partnerAccountId      String?
+  quarter               String?
+  claimDate             DateTime?
+  partnerNumber         String?
+  partnerSellerFullName String?
+  partnerCompanyName    String?
+  email                 String?
+  distributor           String?
+  country               String?
+  region                String?
+  category              String?
+  categoryStatus        String?
+  statusDate            DateTime?
+  endUserAccountName    String?
+  attachOk              String?
+  hitachiOk             String?
+  attachComments        String?
+  hitachiComments       String?
+  incentiveAmount       Decimal? @db.Decimal(18, 2)
+  partnerNotified       String?
+  incentivePaid         String?
+  required1099          String?
+  sent1099              String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  partnerAccount PartnerAccount? @relation(fields: [partnerAccountId], references: [id])
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
