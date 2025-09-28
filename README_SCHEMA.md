@@ -40,7 +40,7 @@ graph TD
 
 *Other models:*
 
-- `User` / `Product` are standard NestJS starter examples and detached from the partner domain.
+- `User` drives the authentication subsystem (JWT issuance + role-based checks), while `Product` remains a placeholder detached from the partner domain.
 - `DropdownEntry` has no foreign keys and functions as a lookup table for UI workflows.
 
 ## Entity Details & Business Rules
@@ -118,3 +118,10 @@ You can pass an explicit path to the workbook as the script argument, e.g. `npm 
 ---
 
 This documentation should serve as a reference for developers maintaining the Prisma schema or onboarding new data feeds into the Hitachi partner backend.
+
+## Authentication & Access Control
+
+- `User` records are persisted in the same PostgreSQL database and seeded through `npm run db:seed-admin`. The seed script honours `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FIRST_NAME`, and `ADMIN_LAST_NAME` environment variables.
+- Passwords are hashed with `bcryptjs` and verified during login (`POST /auth/login`). Inactive users (`isActive = false`) are denied access.
+- A global JWT guard protects every HTTP route except those flagged with the `@Public()` decorator or matched by `AUTH_PUBLIC_ROUTES`. Patterns accept optional HTTP verbs (e.g. `GET /health`) and support wildcards via `path-to-regexp` syntax. `/docs` and `/docs-json` are always public so that Swagger remains reachable.
+- Swagger exposes bearer authentication; obtain a token from `POST /auth/login` and click **Authorize** in the UI to try protected routes.

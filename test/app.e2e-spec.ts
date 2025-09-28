@@ -16,9 +16,7 @@ describe('AppController (e2e)', () => {
   });
 
   it('/ (GET)', async () => {
-    await request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+    const httpServer = app.getHttpServer() as Parameters<typeof request>[0];
+    await request(httpServer).get('/').expect(200).expect('Hello World!');
   });
 });

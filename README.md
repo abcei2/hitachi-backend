@@ -4,11 +4,11 @@ Enterprise-grade NestJS API backed by PostgreSQL and Prisma, delivering partner 
 
 ## ⚙️ Tech Stack
 
-- **NestJS** 11 (TypeScript) for modular server architecture
+- **NestJS** 10 (TypeScript) for modular server architecture
 - **PostgreSQL** with **Prisma ORM** for relational data access and migrations
 - **class-validator / class-transformer** for DTO validation
-- **JWT authentication** for protected endpoints (in progress)
-- **Swagger** exposed at `/api-docs` for interactive API exploration
+- **JWT authentication** protecting every route by default with configurable public exceptions
+- **Swagger** exposed at `/docs` for interactive API exploration
 - **Railway** deployment configuration for managed hosting
 
 ## 🚀 Getting Started
@@ -17,12 +17,21 @@ Enterprise-grade NestJS API backed by PostgreSQL and Prisma, delivering partner 
 npm install
 ```
 
-Create a `.env` file (see `.env.example`) and set `DATABASE_URL` to your PostgreSQL instance.
+Create a `.env` file (see `.env.example`) and set `DATABASE_URL` to your PostgreSQL instance. The API also recognises:
 
-Run database migrations and seed reference data from the official workbook:
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `JWT_SECRET` | Symmetric key for signing access tokens. | `change-me` |
+| `JWT_EXPIRES_IN` | Token TTL understood by `jsonwebtoken` (e.g. `1h`, `900s`). | `1h` |
+| `AUTH_PUBLIC_ROUTES` | Comma-separated list of public route patterns (supports optional HTTP verb e.g. `GET /health`). Swagger (`/docs` & `/docs-json`) is public by default. | — |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Overrides for the seeded administrator account. | `admin@example.com` / `ChangeMe123!` |
+| `ADMIN_FIRST_NAME` / `ADMIN_LAST_NAME` | Optional display name overrides for the seeded admin. | `Platform` / `Admin` |
+
+Run database migrations, seed the default administrator, and load partner reference data:
 
 ```powershell
 npx prisma migrate deploy
+npm run db:seed-admin                  # creates or refreshes the admin user
 npm run db:import-partners            # loads AMER_Partner Program_Hitachi_2025_OP.xlsx
 ```
 
@@ -41,7 +50,7 @@ npm run start:dev
 npm run build
 ```
 
-Swagger docs are auto-hosted at `http://localhost:3000/api-docs` once the app is running.
+Swagger docs are auto-hosted at `http://localhost:3000/docs` once the app is running. Toggle public access with `AUTH_PUBLIC_ROUTES` if you need to lock the UI down.
 
 ## ✅ Testing & Quality
 
@@ -68,6 +77,7 @@ Once deployed, the same `/api-docs` route provides live Swagger documentation fo
 | `npm run start` | Start NestJS in development mode |
 | `npm run start:dev` | Watch mode with hot reload |
 | `npm run build` | Compile TypeScript to JavaScript |
+| `npm run db:seed-admin` | Create or refresh the default administrator |
 | `npm run db:import-partners` | Import partner workbook data via Prisma |
 | `npm run test` | Execute unit test suite |
 | `npm run lint` | Lint codebase with ESLint |
